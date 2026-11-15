@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { AnalysisSkill } from "@/schemas/ai";
+import { callAction } from "@/lib/call-action";
 import { requestAnalysisAction } from "@/server/actions/ai-actions";
 // Type-only import: erased at build time, so no server code reaches the client bundle.
 import type { AnalysisView } from "@/server/services/ai-analysis-service";
@@ -59,7 +60,7 @@ export function AnalysisSection({ applicationId, analysis, blocker }: AnalysisSe
 
   function handleAnalyze() {
     startTransition(async () => {
-      const result = await requestAnalysisAction({ applicationId });
+      const result = await callAction(() => requestAnalysisAction({ applicationId }));
       if (!result.ok) toast.error(result.error.message);
     });
   }
@@ -177,7 +178,7 @@ function AnalysisResult({ analysis }: { analysis: DoneAnalysis }) {
           </h3>
           <CopyButton text={analysis.coverLetter} label="Copy letter" />
         </div>
-        <div className="max-h-96 overflow-y-auto rounded-lg border bg-muted/30 p-4 text-sm leading-relaxed whitespace-pre-wrap">
+        <div className="max-h-96 overflow-y-auto rounded-lg border bg-muted/30 p-4 text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap">
           {analysis.coverLetter}
         </div>
       </section>
@@ -251,7 +252,7 @@ function InsightList({
                 )}
                 aria-hidden
               />
-              <span>{item}</span>
+              <span className="min-w-0 wrap-anywhere">{item}</span>
             </li>
           ))}
         </ul>

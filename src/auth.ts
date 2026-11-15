@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
 import { signInSchema } from "@/schemas/auth";
+import { assertSignInAllowed } from "@/server/auth/auth-rate-limit";
 import { findDemoUser, verifyCredentials } from "@/server/services/auth-service";
 
 export const isGitHubAuthEnabled = Boolean(env.AUTH_GITHUB_ID && env.AUTH_GITHUB_SECRET);
@@ -21,9 +22,11 @@ function buildProviders(): Provider[] {
       credentials: { email: {}, password: {} },
       // The input reaches this endpoint straight from the network: validate it again,
       // even though the server action already did.
-      async authorize(raw) {
+      async authorize(raw, request) {
         const parsed = signInSchema.safeParse(raw);
         if (!parsed.success) return null;
+        // Before the bcrypt check: a blocked attacker gets no answer and costs no CPU.
+        await assertSignInAllowed(parsed.data.email, request.headers);
         return verifyCredentials(parsed.data);
       },
     }),

@@ -41,7 +41,9 @@ export function buildFollowUpDigest(digest: FollowUpDigest, now: Date = new Date
     count === 1 && first
       ? `Time to follow up with ${first.companyName}`
       : `Time to follow up on ${count} applications`;
-  const greeting = digest.name ? `Hi ${digest.name.split(" ")[0]},` : "Hi,";
+  // GitHub display names are free text: "  Jordan Lee", or only spaces, must not give "Hi ,".
+  const firstName = digest.name?.trim().split(/\s+/)[0];
+  const greeting = firstName ? `Hi ${firstName},` : "Hi,";
   const intro =
     count === 1
       ? "This application has had no answer for a while. A short, polite follow-up often gets things moving again."

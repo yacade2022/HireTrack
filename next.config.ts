@@ -18,11 +18,27 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/:path*",
+        // The Content-Security-Policy needs a per-request nonce: it is set by src/middleware.ts.
         headers: [
+          // HTTPS only, for two years, subdomains included. Ignored by browsers over plain HTTP
+          // (local development), so it is safe to send everywhere.
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains; preload",
+          },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // Isolates the browsing context from cross-origin popups (tabnabbing, XS-Leaks).
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+        ],
+      },
+      {
+        // JSON responses never need to load anything nor be framed.
+        source: "/api/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "default-src 'none'; frame-ancestors 'none'" },
         ],
       },
     ];

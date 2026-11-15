@@ -39,8 +39,10 @@ export function toDateInputValue(date: Date | null): string {
  * render different strings for the same value (hydration mismatch, flaky tests).
  */
 function formatMoney(amount: number, currency: string): string {
+  // The unit is picked on the value as it will be displayed (one decimal): 999,950 rounds to
+  // 1,000.0K, so it must already be shown as "1M", not "€1,000K".
   const [value, suffix] =
-    Math.abs(amount) >= 1_000_000
+    Math.abs(amount) >= 999_950
       ? [amount / 1_000_000, "M"]
       : Math.abs(amount) >= 1_000
         ? [amount / 1_000, "K"]

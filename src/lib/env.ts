@@ -48,6 +48,34 @@ const serverSchema = z.object({
 
   // Sentry
   SENTRY_DSN: z.url().optional(),
+
+  // Set by Vercel: "production" only on the production deployment.
+  VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
+});
+
+/**
+ * Settings that are fine on a laptop but dangerous on a public deployment. Checked when the
+ * app runs in production mode, so a copy-pasted .env.example cannot go live.
+ */
+export const serverEnvSchema = serverSchema.superRefine((value, ctx) => {
+  if (value.NODE_ENV !== "production") return;
+  if (/replace-me/i.test(value.AUTH_SECRET)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["AUTH_SECRET"],
+      message:
+        "AUTH_SECRET is still the .env.example placeholder: anyone could forge sessions. " +
+        "Generate one with: openssl rand -base64 32",
+    });
+  }
+  // Dev mode turns off the Inngest request signature check: anyone could trigger jobs.
+  if (value.VERCEL_ENV === "production" && value.INNGEST_DEV) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["INNGEST_DEV"],
+      message: "INNGEST_DEV must not be set in production (it disables signature checks).",
+    });
+  }
 });
 
 export type ServerEnv = z.infer<typeof serverSchema>;
@@ -63,7 +91,7 @@ function parseServerEnv(): ServerEnv {
     Object.entries(process.env).filter(([, value]) => value !== undefined && value !== ""),
   );
 
-  const result = serverSchema.safeParse(raw);
+  const result = serverEnvSchema.safeParse(raw);
   if (!result.success) {
     console.error(`❌ Invalid environment variables:\n${z.prettifyError(result.error)}`);
     throw new Error("Invalid environment variables, see the log above.");

@@ -2,6 +2,7 @@ import "server-only";
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import type { CompanyInput, CompanyPatch, ListCompaniesQuery } from "@/schemas/company";
 import type { DbClient } from "./db-client";
+import { escapeLike } from "./like-pattern";
 
 export type CompanyOption = { id: string; name: string };
 
@@ -35,7 +36,7 @@ export function findCompanyByName(
   name: string,
 ): Promise<CompanyOption | null> {
   return client.company.findFirst({
-    where: { userId, name: { equals: name, mode: "insensitive" } },
+    where: { userId, name: { equals: escapeLike(name), mode: "insensitive" } },
     select: { id: true, name: true },
   });
 }
@@ -55,7 +56,7 @@ export async function findCompaniesPage(
 ): Promise<{ items: CompanyRecord[]; total: number }> {
   const where: Prisma.CompanyWhereInput = {
     userId,
-    ...(query.q ? { name: { contains: query.q, mode: "insensitive" } } : {}),
+    ...(query.q ? { name: { contains: escapeLike(query.q), mode: "insensitive" } } : {}),
   };
   const [items, total] = await client.$transaction([
     client.company.findMany({

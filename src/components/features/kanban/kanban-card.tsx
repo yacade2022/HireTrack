@@ -25,7 +25,9 @@ export function KanbanCardView({ application, overlay = false, handle }: CardVie
     application.salaryMax,
     application.currency,
   );
-  const title = <span className="leading-snug font-medium">{application.jobTitle}</span>;
+  const title = (
+    <span className="leading-snug font-medium wrap-anywhere">{application.jobTitle}</span>
+  );
 
   return (
     <div
@@ -42,20 +44,20 @@ export function KanbanCardView({ application, overlay = false, handle }: CardVie
             href={`/dashboard/applications/${application.id}`}
             // Otherwise the browser starts a native link drag and steals the gesture from dnd-kit.
             draggable={false}
-            className="flex-1 rounded-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="min-w-0 flex-1 rounded-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             {title}
           </Link>
         )}
         {handle}
       </div>
-      <span className="flex items-center gap-1.5 text-muted-foreground">
+      <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
         <Building2 className="size-3.5 shrink-0" aria-hidden />
         <span className="truncate">{application.company.name}</span>
       </span>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-1">
-          <MapPin className="size-3" aria-hidden />
+        <span className="inline-flex min-w-0 items-center gap-1 wrap-anywhere">
+          <MapPin className="size-3 shrink-0" aria-hidden />
           {application.location ? `${application.location} · ` : ""}
           {REMOTE_LABELS[application.remote]}
         </span>

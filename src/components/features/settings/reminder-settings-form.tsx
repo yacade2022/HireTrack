@@ -17,6 +17,7 @@ import {
   type ReminderSettings,
   type ReminderSettingsFormValues,
 } from "@/schemas/reminders";
+import { callAction } from "@/lib/call-action";
 import { saveReminderSettingsAction } from "@/server/actions/reminder-actions";
 
 const DAY_OPTIONS = FOLLOW_UP_DAY_OPTIONS.map((days) => ({
@@ -50,7 +51,7 @@ export function ReminderSettingsForm({ initial }: { initial: ReminderSettings })
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
-    const result = await saveReminderSettingsAction(values);
+    const result = await callAction(() => saveReminderSettingsAction(values));
     if (!result.ok) {
       setFormError(applyServerErrors(result.error, setError, ["followUpDays"]));
       return;

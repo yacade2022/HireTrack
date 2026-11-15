@@ -128,6 +128,11 @@ export function unwrap<T>(result: Result<T>): T {
  * (Requiring application/json bodies already forces a CORS preflight, this is a second layer.)
  */
 function isCrossOrigin(request: NextRequest): boolean {
+  // Modern browsers state the relationship directly; "same-site" (a sibling subdomain) is
+  // refused too. "none" = typed by the user / not from a page (curl sends no header at all).
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") return true;
+
   const origin = request.headers.get("origin");
   if (!origin) return false;
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");

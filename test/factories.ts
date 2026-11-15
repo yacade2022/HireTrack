@@ -34,3 +34,14 @@ export function applicationInput(
     ...overrides,
   });
 }
+
+/** Unwraps a successful Result, failing the test with the error otherwise. */
+export function expectOk<T>(result: { ok: true; data: T } | { ok: false; error: unknown }): T {
+  if (!result.ok) throw new Error(`Expected ok, got ${JSON.stringify(result.error)}`);
+  return result.data;
+}
+
+/** Error code of a failed Result (undefined when it succeeded). */
+export function errorCode(result: { ok: true } | { ok: false; error: { code: string } }) {
+  return result.ok ? undefined : result.error.code;
+}

@@ -98,9 +98,19 @@ const blankToNull = (value: string): string | null => {
   return trimmed === "" ? null : trimmed;
 };
 
+/**
+ * Digits in groups of three, separated the way people type salaries: "60,000", "60 000",
+ * "60.000" (German/Italian), "60'000" (Swiss). French locales use non-breaking spaces.
+ */
+const GROUPED_THOUSANDS = /^\d{1,3}(?:[\s.,'_]\d{3})+$/;
+
 const blankToNullNumber = (value: string): number | null => {
-  const trimmed = value.trim().replace(/[\s,_]/g, "");
-  return trimmed === "" ? null : Number(trimmed);
+  const trimmed = value.replace(/[  ]/g, " ").trim();
+  if (trimmed === "") return null;
+  // Separators are only stripped when they really are thousands separators. Otherwise
+  // "50.000" would read as 50 and "50,5" as 505: the input is left as is, and anything that
+  // is not a plain number becomes NaN, which the schema reports as "Enter a number.".
+  return Number(GROUPED_THOUSANDS.test(trimmed) ? trimmed.replace(/[\s.,'_]/g, "") : trimmed);
 };
 
 /**

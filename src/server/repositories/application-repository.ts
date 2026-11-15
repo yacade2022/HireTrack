@@ -2,6 +2,7 @@ import "server-only";
 import type { ApplicationStatus, Prisma, PrismaClient } from "@/generated/prisma/client";
 import type { ApplicationSort, ListApplicationsQuery } from "@/schemas/application";
 import type { DbClient } from "./db-client";
+import { escapeLike } from "./like-pattern";
 
 /*
  * Every query filters on userId. This is the IDOR guard: an id coming from the client is never
@@ -102,10 +103,11 @@ function buildListWhere(
   if (query.status) where.status = query.status;
   if (query.remote) where.remote = query.remote;
   if (query.q) {
+    const text = escapeLike(query.q);
     where.OR = [
-      { jobTitle: { contains: query.q, mode: "insensitive" } },
-      { company: { name: { contains: query.q, mode: "insensitive" } } },
-      { location: { contains: query.q, mode: "insensitive" } },
+      { jobTitle: { contains: text, mode: "insensitive" } },
+      { company: { name: { contains: text, mode: "insensitive" } } },
+      { location: { contains: text, mode: "insensitive" } },
     ];
   }
   if (query.from || query.to) {

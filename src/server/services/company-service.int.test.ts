@@ -26,6 +26,27 @@ describe("company-service", () => {
     expect(result).toEqual({ ok: false, error: expect.objectContaining({ code: "CONFLICT" }) });
   });
 
+  it("matches names literally: _ and % are not wildcards", async () => {
+    const user = await createTestUser();
+    const acmeLabs = await createCompany(user.id, "AcmeXLabs");
+
+    // "Acme_Labs" is a different company, not a case-insensitive match of "AcmeXLabs".
+    expect((await createCompanyForUser(user.id, company("Acme_Labs"))).ok).toBe(true);
+    expect((await createCompanyForUser(user.id, company("Acme%"))).ok).toBe(true);
+
+    const created = await createApplicationForUser(
+      user.id,
+      applicationInput({ companyName: "Acme_Lab_" }),
+    );
+    if (!created.ok) throw new Error(created.error.message);
+    const application = await db.application.findUniqueOrThrow({
+      where: { id: created.data.id },
+      select: { company: { select: { id: true, name: true } } },
+    });
+    expect(application.company.name).toBe("Acme_Lab_");
+    expect(application.company.id).not.toBe(acmeLabs);
+  });
+
   it("allows the same name for two different users", async () => {
     const [a, b] = [await createTestUser(), await createTestUser()];
     await createCompany(a.id, "Doctolib");

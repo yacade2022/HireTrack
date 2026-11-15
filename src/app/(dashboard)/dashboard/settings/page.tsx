@@ -90,7 +90,7 @@ export default async function SettingsPage() {
                 >
                   <Link
                     href={`/dashboard/applications/${application.id}`}
-                    className="text-sm font-medium underline-offset-4 hover:underline"
+                    className="min-w-0 text-sm font-medium wrap-anywhere underline-offset-4 hover:underline"
                   >
                     {application.jobTitle}
                     <span className="font-normal text-muted-foreground">

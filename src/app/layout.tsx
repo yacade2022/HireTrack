@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { headers } from "next/headers";
 import { type ReactNode } from "react";
 import { Providers } from "@/components/providers";
 import { clientEnv } from "@/lib/env-client";
@@ -36,7 +37,10 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  // Set by the middleware (CSP). Reading a header makes every page render per request, which a
+  // nonce requires anyway: a page cached at build time would carry a stale nonce.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     // next-themes sets the class on <html> before hydration, hence suppressHydrationWarning.
     // Font variables go on <html>, where the base styles apply `font-sans` (globals.css).
@@ -46,7 +50,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <body className="antialiased">
-        <Providers>{children}</Providers>
+        <Providers nonce={nonce}>{children}</Providers>
       </body>
     </html>
   );

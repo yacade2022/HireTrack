@@ -78,6 +78,44 @@ describe("applicationFormSchema (browser form to domain)", () => {
   it("rejects a salary that is not a number", () => {
     expect(applicationFormSchema.safeParse({ ...form, salaryMin: "a lot" }).success).toBe(false);
   });
+
+  it.each([
+    ["60000", 60000],
+    ["60,000", 60000],
+    ["60 000", 60000],
+    ["60 000", 60000], // narrow no-break space (fr-FR number formatting)
+    ["60.000", 60000], // dot as thousands separator (de-DE), not 60
+    ["60'000", 60000],
+    ["1.200.000", 1200000],
+  ])("reads the salary %j as %d", (salaryMin, expected) => {
+    const parsed = applicationFormSchema.parse({ ...form, salaryMin, salaryMax: "" });
+    expect(parsed.salaryMin).toBe(expected);
+  });
+
+  it.each(["50,5", "50.5", "6,00", "60k", "-1"])(
+    "rejects the ambiguous or invalid salary %j instead of guessing",
+    (salaryMin) => {
+      expect(applicationFormSchema.safeParse({ ...form, salaryMin, salaryMax: "" }).success).toBe(
+        false,
+      );
+    },
+  );
+
+  it("accepts long text up to the limits and rejects one character more", () => {
+    const at = (n: number) => "x".repeat(n);
+    expect(applicationFormSchema.safeParse({ ...form, jobTitle: at(160) }).success).toBe(true);
+    expect(applicationFormSchema.safeParse({ ...form, jobTitle: at(161) }).success).toBe(false);
+    expect(applicationFormSchema.safeParse({ ...form, jobDescription: at(20_000) }).success).toBe(
+      true,
+    );
+    expect(applicationFormSchema.safeParse({ ...form, jobDescription: at(20_001) }).success).toBe(
+      false,
+    );
+  });
+
+  it("rejects a title made only of spaces", () => {
+    expect(applicationFormSchema.safeParse({ ...form, jobTitle: "   " }).success).toBe(false);
+  });
 });
 
 describe("listApplicationsQuerySchema", () => {

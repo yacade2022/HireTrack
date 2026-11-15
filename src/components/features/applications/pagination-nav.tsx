@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { pageHref } from "@/lib/pagination";
 
 type PaginationNavProps = {
   page: number;
@@ -9,16 +10,6 @@ type PaginationNavProps = {
   params: Record<string, string | undefined>;
   basePath: string;
 };
-
-function hrefForPage(basePath: string, params: PaginationNavProps["params"], page: number): string {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value && key !== "page") search.set(key, value);
-  }
-  if (page > 1) search.set("page", String(page));
-  const query = search.toString();
-  return query ? `${basePath}?${query}` : basePath;
-}
 
 export function PaginationNav({ page, totalPages, params, basePath }: PaginationNavProps) {
   if (totalPages <= 1) return null;
@@ -34,7 +25,7 @@ export function PaginationNav({ page, totalPages, params, basePath }: Pagination
         {/* Disabled states are rendered as non-links: a disabled <a> is not a thing. */}
         {hasPrevious ? (
           <Button variant="outline" asChild>
-            <Link href={hrefForPage(basePath, params, page - 1)} rel="prev">
+            <Link href={pageHref(basePath, params, page - 1)} rel="prev">
               <ChevronLeft aria-hidden />
               Previous
             </Link>
@@ -47,7 +38,7 @@ export function PaginationNav({ page, totalPages, params, basePath }: Pagination
         )}
         {hasNext ? (
           <Button variant="outline" asChild>
-            <Link href={hrefForPage(basePath, params, page + 1)} rel="next">
+            <Link href={pageHref(basePath, params, page + 1)} rel="next">
               Next
               <ChevronRight aria-hidden />
             </Link>

@@ -7,6 +7,7 @@ import { TextareaField } from "@/components/features/forms/textarea-field";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 import { createNoteSchema } from "@/schemas/application";
+import { callAction } from "@/lib/call-action";
 import { addNoteAction, deleteNoteAction } from "@/server/actions/application-actions";
 
 type Note = { id: string; content: string; createdAt: Date };
@@ -26,7 +27,7 @@ export function NotesSection({ applicationId, notes }: { applicationId: string; 
     }
     setError(null);
     startAdding(async () => {
-      const result = await addNoteAction(parsed.data);
+      const result = await callAction(() => addNoteAction(parsed.data));
       if (!result.ok) {
         setError(result.error.fieldErrors?.content?.[0] ?? result.error.message);
         return;
@@ -73,15 +74,15 @@ function NoteItem({ note }: { note: Note }) {
 
   function handleDelete() {
     startDeleting(async () => {
-      const result = await deleteNoteAction(note.id);
+      const result = await callAction(() => deleteNoteAction(note.id));
       if (!result.ok) toast.error(result.error.message);
     });
   }
 
   return (
     <li className="flex gap-3 rounded-lg border p-3" aria-busy={isDeleting}>
-      <div className="flex-1 space-y-1">
-        <p className="text-sm whitespace-pre-wrap">{note.content}</p>
+      <div className="min-w-0 flex-1 space-y-1">
+        <p className="text-sm wrap-anywhere whitespace-pre-wrap">{note.content}</p>
         <p className="text-xs text-muted-foreground">
           <time dateTime={note.createdAt.toISOString()}>{date}</time>
         </p>

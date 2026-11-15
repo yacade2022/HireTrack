@@ -69,14 +69,16 @@ export default async function ApplicationDetailPage({ params }: DetailPageProps)
       </Button>
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight">{application.jobTitle}</h1>
+        <div className="min-w-0 space-y-2">
+          <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">
+            {application.jobTitle}
+          </h1>
           <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
-            <span>{application.company.name}</span>
+            <span className="wrap-anywhere">{application.company.name}</span>
             <StatusBadge status={application.status} />
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex shrink-0 gap-2">
           <ApplicationFormDialog
             applicationId={application.id}
             initialValues={toFormValues(application)}
@@ -97,7 +99,7 @@ export default async function ApplicationDetailPage({ params }: DetailPageProps)
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="flex flex-col gap-6 lg:col-span-2">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
           <Card>
             <CardHeader>
               <CardTitle>
@@ -160,7 +162,9 @@ export default async function ApplicationDetailPage({ params }: DetailPageProps)
             </CardHeader>
             <CardContent>
               {application.jobDescription ? (
-                <p className="text-sm whitespace-pre-wrap">{application.jobDescription}</p>
+                <p className="text-sm wrap-anywhere whitespace-pre-wrap">
+                  {application.jobDescription}
+                </p>
               ) : (
                 <p className="text-sm text-muted-foreground">
                   No description yet. Paste the job posting via Edit to enable the AI analysis.
@@ -230,7 +234,7 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="space-y-1">
       <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</dt>
-      <dd className="text-sm">{children}</dd>
+      <dd className="text-sm wrap-anywhere">{children}</dd>
     </div>
   );
 }

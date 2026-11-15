@@ -26,6 +26,7 @@ import { emptyFormValues } from "@/components/features/applications/form-values"
 import { Button } from "@/components/ui/button";
 import { APPLICATION_STATUSES, isApplicationStatus, STATUS_META } from "@/lib/application-meta";
 import type { ApplicationSummary } from "@/server/repositories/application-repository";
+import { callAction } from "@/lib/call-action";
 import { moveApplicationAction } from "@/server/actions/application-actions";
 import {
   findCard,
@@ -155,7 +156,9 @@ export function KanbanBoard({ applications, companyNames }: KanbanBoardProps) {
     if (!from || !to || (from.status === to.status && from.index === to.index)) return;
 
     startTransition(async () => {
-      const result = await moveApplicationAction({ id, toStatus: to.status, toIndex: to.index });
+      const result = await callAction(() =>
+        moveApplicationAction({ id, toStatus: to.status, toIndex: to.index }),
+      );
       if (!result.ok) {
         setColumns(before); // roll back
         toast.error(`Could not move the application: ${result.error.message}`);

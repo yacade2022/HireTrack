@@ -15,6 +15,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { callAction } from "@/lib/call-action";
 import { deleteApplicationAction } from "@/server/actions/application-actions";
 
 type DeleteApplicationButtonProps = {
@@ -35,7 +36,7 @@ export function DeleteApplicationButton({
 
   function handleDelete() {
     startTransition(async () => {
-      const result = await deleteApplicationAction(applicationId);
+      const result = await callAction(() => deleteApplicationAction(applicationId));
       if (!result.ok) {
         toast.error(result.error.message);
         return;

@@ -10,6 +10,7 @@ import { TextField } from "@/components/features/forms/text-field";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { signUpSchema, type SignUpInput } from "@/schemas/auth";
+import { callAction } from "@/lib/call-action";
 import { signUpAction } from "@/server/actions/auth-actions";
 
 const FIELDS = ["name", "email", "password", "confirmPassword"] as const;
@@ -28,7 +29,7 @@ export function SignUpForm() {
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
-    const result = await signUpAction(values);
+    const result = await callAction(() => signUpAction(values));
     if (!result.ok) setFormError(applyServerErrors(result.error, setError, FIELDS));
   });
 

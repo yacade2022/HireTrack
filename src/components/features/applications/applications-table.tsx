@@ -39,7 +39,7 @@ export function ApplicationsTable({
         <TableBody>
           {applications.map((application) => (
             <TableRow key={application.id}>
-              <TableCell className="font-medium">
+              <TableCell className="max-w-72 min-w-40 font-medium wrap-anywhere whitespace-normal">
                 <Link
                   href={`/dashboard/applications/${application.id}`}
                   className="rounded-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -47,14 +47,16 @@ export function ApplicationsTable({
                   {application.jobTitle}
                 </Link>
               </TableCell>
-              <TableCell>{application.company.name}</TableCell>
+              <TableCell className="max-w-48 wrap-anywhere whitespace-normal">
+                {application.company.name}
+              </TableCell>
               <TableCell>
                 <StatusBadge status={application.status} />
               </TableCell>
               <TableCell>
                 {REMOTE_LABELS[application.remote]}
                 {application.location ? (
-                  <span className="block text-xs text-muted-foreground">
+                  <span className="block max-w-48 text-xs wrap-anywhere whitespace-normal text-muted-foreground">
                     {application.location}
                   </span>
                 ) : null}

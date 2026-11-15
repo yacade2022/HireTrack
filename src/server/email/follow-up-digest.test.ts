@@ -51,6 +51,15 @@ describe("buildFollowUpDigest", () => {
     expect(html).toContain("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
   });
 
+  it.each([
+    [" Jordan  Lee", "Hi Jordan,"],
+    ["   ", "Hi,"],
+    ["", "Hi,"],
+  ])("greets the name %j as %j", (name, greeting) => {
+    const { text } = buildFollowUpDigest({ to: "a@example.com", name, items: [item()] }, NOW);
+    expect(text.split("\n")[0]).toBe(greeting);
+  });
+
   it("uses the singular for one day", () => {
     const { text } = buildFollowUpDigest(
       { to: "a@example.com", name: null, items: [item({ appliedAt: "2026-11-13T00:00:00.000Z" })] },

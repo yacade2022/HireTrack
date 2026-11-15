@@ -10,6 +10,7 @@ import { TextField } from "@/components/features/forms/text-field";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { signInSchema, type SignInInput } from "@/schemas/auth";
+import { callAction } from "@/lib/call-action";
 import { signInAction } from "@/server/actions/auth-actions";
 
 const FIELDS = ["email", "password"] as const;
@@ -29,7 +30,7 @@ export function SignInForm({ callbackUrl }: { callbackUrl?: string }) {
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
     // On success the action redirects, so a returned value always means failure.
-    const result = await signInAction(values, callbackUrl);
+    const result = await callAction(() => signInAction(values, callbackUrl));
     if (!result.ok) setFormError(applyServerErrors(result.error, setError, FIELDS));
   });
 

@@ -1,5 +1,6 @@
 import { List, Plus, SearchX } from "lucide-react";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { ApplicationFilters } from "@/components/features/applications/application-filters";
 import { ApplicationFormDialog } from "@/components/features/applications/application-form-dialog";
 import { ApplicationsTable } from "@/components/features/applications/applications-table";
@@ -8,6 +9,7 @@ import { PaginationNav } from "@/components/features/applications/pagination-nav
 import { EmptyState } from "@/components/features/dashboard/empty-state";
 import { PageHeader } from "@/components/features/dashboard/page-header";
 import { Button } from "@/components/ui/button";
+import { pageHref } from "@/lib/pagination";
 import { dropEmptyParams, listApplicationsQuerySchema } from "@/schemas/application";
 import { requireUser } from "@/server/auth/session";
 import { listApplications } from "@/server/services/application-service";
@@ -39,6 +41,11 @@ export default async function ApplicationsPage({ searchParams }: ApplicationsPag
     listApplications(user.id, query),
     listCompanyOptions(user.id),
   ]);
+  // Past the last page (the last item of a page was deleted, or a stale link): without this the
+  // list would be empty and claim "No applications yet" while there are some.
+  if (result.total > 0 && query.page > result.totalPages) {
+    redirect(pageHref(BASE_PATH, params, result.totalPages));
+  }
   const hasFilters = Boolean(query.q || query.status || query.remote || query.from || query.to);
   const summary = `${result.total} application${result.total === 1 ? "" : "s"}${hasFilters ? " match these filters" : ""}`;
 

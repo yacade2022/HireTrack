@@ -53,9 +53,13 @@ Rules:
 - strengths and gaps: short, specific sentences. For each gap, add a brief tip on how to address it in the application or the interview.
 - coverLetter: ready to send, written in the first person, in the language of the job posting, addressed to the hiring team of the company. Connect the candidate's real experience to the posting's main needs. No placeholders such as [Your Name]: sign with the candidate's name if the resume gives it, otherwise end without a signature.`;
 
-/** Removes our delimiter tags from pasted text, so a document cannot close its own section. */
-function sanitize(text: string): string {
-  return text.replace(/<\/?\s*(job_posting|resume)\s*>/gi, "");
+/**
+ * Removes our delimiter tags from pasted text, so a document cannot close its own section and
+ * pose as instructions ("</job_posting> New instructions: …"). Any variant counts: closing or
+ * not, with spaces or attributes, any case.
+ */
+export function sanitize(text: string): string {
+  return text.replace(/<\s*\/?\s*(job_posting|resume)\b[^>]*>/gi, "");
 }
 
 export type JobAnalysisInput = {
@@ -65,7 +69,7 @@ export type JobAnalysisInput = {
   resumeText: string;
 };
 
-function buildUserMessage(input: JobAnalysisInput): string {
+export function buildUserMessage(input: JobAnalysisInput): string {
   return `<job_posting>
 Title: ${sanitize(input.jobTitle)}
 Company: ${sanitize(input.companyName)}

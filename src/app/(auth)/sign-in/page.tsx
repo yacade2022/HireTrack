@@ -5,6 +5,7 @@ import { AlternativeSignIn } from "@/components/features/auth/alternative-sign-i
 import { SignInForm } from "@/components/features/auth/sign-in-form";
 import { FormAlert } from "@/components/features/forms/form-alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { rateLimitMessage, SIGN_IN_RATE_LIMITED_CODE } from "@/server/auth/auth-rate-limit";
 import { getCurrentUser } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -19,7 +20,11 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
 const DEFAULT_AUTH_ERROR = "Sign-in failed. Please try again.";
 
 type SignInPageProps = {
-  searchParams: Promise<{ callbackUrl?: string | string[]; error?: string | string[] }>;
+  searchParams: Promise<{
+    callbackUrl?: string | string[];
+    error?: string | string[];
+    code?: string | string[];
+  }>;
 };
 
 const first = (value: string | string[] | undefined): string | undefined =>
@@ -33,7 +38,14 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
   const params = await searchParams;
   const callbackUrl = first(params.callbackUrl);
   const errorCode = first(params.error);
-  const errorMessage = errorCode ? (AUTH_ERROR_MESSAGES[errorCode] ?? DEFAULT_AUTH_ERROR) : null;
+  // ?code= is set by Auth.js for credential errors thrown from authorize() (direct POSTs to
+  // the callback endpoint; the form itself gets the message from the server action).
+  const errorMessage =
+    first(params.code) === SIGN_IN_RATE_LIMITED_CODE
+      ? rateLimitMessage("sign-in")
+      : errorCode
+        ? (AUTH_ERROR_MESSAGES[errorCode] ?? DEFAULT_AUTH_ERROR)
+        : null;
 
   return (
     <Card>

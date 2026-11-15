@@ -10,7 +10,7 @@ import {
 } from "@/schemas/ai";
 import { analysisRequested, inngest } from "@/inngest/client";
 import { AI_NOT_CONFIGURED, isAiConfigured, type JobAnalysisInput } from "@/server/ai/job-analysis";
-import { consumeAiQuota, AI_DAILY_LIMIT } from "@/server/rate-limit";
+import { AI_DAILY_LIMIT, consumeAiQuota, formatRetryDelay } from "@/server/rate-limit";
 import {
   completeAnalysis,
   createPendingAnalysis,
@@ -86,13 +86,6 @@ export function toAnalysisView(row: AnalysisRow, now = new Date()): AnalysisView
     gaps: gaps.data,
     coverLetter: row.coverLetter,
   };
-}
-
-function formatRetryDelay(resetAt: Date): string {
-  const minutes = Math.max(1, Math.ceil((resetAt.getTime() - Date.now()) / 60_000));
-  if (minutes < 60) return `${minutes} minute${minutes === 1 ? "" : "s"}`;
-  const hours = Math.ceil(minutes / 60);
-  return `${hours} hour${hours === 1 ? "" : "s"}`;
 }
 
 // ─── Queries ──────────────────────────────────────────────────────────────────

@@ -8,6 +8,12 @@ describe("formatSalaryRange", () => {
     [50000, null, "from €50K"],
     [null, 60000, "up to €60K"],
     [null, null, null],
+    [999, null, "from €999"],
+    [62_500, null, "from €62.5K"],
+    // Rounding to one decimal must not produce "€1,000K".
+    [999_949, null, "from €999.9K"],
+    [999_950, null, "from €1M"],
+    [1_250_000, 10_000_000, "€1.3M – €10M"],
   ])("(%s, %s) gives %s", (min, max, expected) => {
     expect(formatSalaryRange(min, max, "EUR")).toBe(expected);
   });

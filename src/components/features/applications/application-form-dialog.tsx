@@ -26,6 +26,7 @@ import {
   type ApplicationFormValues,
   type ApplicationInput,
 } from "@/schemas/application";
+import { callAction } from "@/lib/call-action";
 import {
   createApplicationAction,
   updateApplicationAction,
@@ -90,9 +91,9 @@ export function ApplicationFormDialog({
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
-    const result = isEdit
-      ? await updateApplicationAction(applicationId, values)
-      : await createApplicationAction(values);
+    const result = await callAction(() =>
+      isEdit ? updateApplicationAction(applicationId, values) : createApplicationAction(values),
+    );
 
     if (!result.ok) {
       setFormError(applyServerErrors(result.error, setError, FIELDS));

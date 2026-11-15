@@ -20,6 +20,9 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // next-auth imports "next/server" without an extension, which Node's ESM resolver
+    // refuses; inlining lets Vite resolve it like the Next.js bundler does.
+    server: { deps: { inline: ["next-auth"] } },
     restoreMocks: true,
     unstubEnvs: true,
     coverage: {

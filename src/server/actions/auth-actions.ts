@@ -1,13 +1,19 @@
 "use server";
 
 import { headers } from "next/headers";
-import { AuthError } from "next-auth";
+import { AuthError, CredentialsSignin } from "next-auth";
 import { signIn, signOut } from "@/auth";
 import { clientEnv } from "@/lib/env-client";
 import { logger } from "@/lib/logger";
 import { fail, validationFailure, type Result } from "@/lib/result";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 import { signInSchema, signUpSchema } from "@/schemas/auth";
+import {
+  checkSignUpAllowed,
+  rateLimitMessage,
+  SIGN_IN_RATE_LIMITED_CODE,
+  SignInRateLimited,
+} from "@/server/auth/auth-rate-limit";
 import { registerUser } from "@/server/services/auth-service";
 
 /**
@@ -16,7 +22,12 @@ import { registerUser } from "@/server/services/auth-service";
  */
 function toAuthFailure(error: unknown, invalidCredentialsMessage: string): Result<never> {
   if (!(error instanceof AuthError)) throw error;
-  if (error.type === "CredentialsSignin") {
+  // By code too, not only by class: a duplicated module copy would break instanceof.
+  if (error instanceof CredentialsSignin && error.code === SIGN_IN_RATE_LIMITED_CODE) {
+    const retryIn = error instanceof SignInRateLimited ? error.retryIn : undefined;
+    return fail("RATE_LIMITED", rateLimitMessage("sign-in", retryIn));
+  }
+  if (error instanceof CredentialsSignin) {
     return fail("UNAUTHORIZED", invalidCredentialsMessage);
   }
   logger.error("Authentication error", { type: error.type, err: error });
@@ -57,6 +68,9 @@ export async function signInAction(input: unknown, callbackUrl?: string): Promis
 export async function signUpAction(input: unknown): Promise<Result> {
   const parsed = signUpSchema.safeParse(input);
   if (!parsed.success) return validationFailure(parsed.error);
+
+  const limited = await checkSignUpAllowed(await headers());
+  if (limited) return fail("RATE_LIMITED", limited);
 
   const registered = await registerUser(parsed.data);
   if (!registered.ok) return registered;

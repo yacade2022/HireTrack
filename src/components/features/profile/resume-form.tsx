@@ -15,6 +15,7 @@ import {
   type ResumeFormValues,
   type ResumeInput,
 } from "@/schemas/ai";
+import { callAction } from "@/lib/call-action";
 import { saveResumeAction } from "@/server/actions/profile-actions";
 
 export function ResumeForm({ initialResume }: { initialResume: string | null }) {
@@ -35,7 +36,7 @@ export function ResumeForm({ initialResume }: { initialResume: string | null }) 
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
-    const result = await saveResumeAction(values);
+    const result = await callAction(() => saveResumeAction(values));
     if (!result.ok) {
       setFormError(applyServerErrors(result.error, setError, ["resumeText"]));
       return;
