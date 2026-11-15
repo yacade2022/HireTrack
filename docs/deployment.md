@@ -1,4 +1,4 @@
-# Deploying Postulo
+# Deploying HireTrack
 
 Target setup: **Vercel** (app) + **Neon** (PostgreSQL) + **Inngest** (background jobs) +
 **Upstash** (rate limiting) + **Resend** (emails) + **Sentry** (errors). Every service has a
@@ -86,7 +86,7 @@ without it, analysis is refused rather than left unlimited.
 
 1. At [resend.com](https://resend.com), add and verify a domain (DNS records), then create an
    API key.
-2. Set `RESEND_API_KEY` and `EMAIL_FROM` (e.g. `Postulo <reminders@your-domain.com>`, an
+2. Set `RESEND_API_KEY` and `EMAIL_FROM` (e.g. `HireTrack <reminders@your-domain.com>`, an
    address on the verified domain).
 
 Without a verified domain, Resend only delivers to your own account's email address, which is

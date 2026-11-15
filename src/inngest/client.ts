@@ -14,7 +14,7 @@ import { idSchema } from "@/schemas/application";
  * INNGEST_DEV=1 forces dev mode in any environment (e.g. `next start` locally).
  */
 export const inngest = new Inngest({
-  id: "postulo",
+  id: "hiretrack",
   // Explicit INNGEST_DEV wins (the SDK reads it); otherwise dev mode follows NODE_ENV.
   isDev: env.INNGEST_DEV === undefined ? env.NODE_ENV === "development" : undefined,
 });

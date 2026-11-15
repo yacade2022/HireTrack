@@ -9,19 +9,19 @@ import "./globals.css";
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
-const TITLE = "Postulo, the AI-powered job application tracker";
+const TITLE = "HireTrack, the AI-powered job application tracker";
 const DESCRIPTION =
   "Track every job application on a Kanban board, get an AI match score and tailored cover letter for each posting, and never forget a follow-up.";
 
 // The Open Graph image comes from app/opengraph-image.tsx (file convention, added automatically).
 export const metadata: Metadata = {
   metadataBase: new URL(clientEnv.NEXT_PUBLIC_APP_URL),
-  applicationName: "Postulo",
-  title: { default: TITLE, template: "%s · Postulo" },
+  applicationName: "HireTrack",
+  title: { default: TITLE, template: "%s · HireTrack" },
   description: DESCRIPTION,
   openGraph: {
     type: "website",
-    siteName: "Postulo",
+    siteName: "HireTrack",
     locale: "en_US",
     title: TITLE,
     description: DESCRIPTION,

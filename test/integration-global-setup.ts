@@ -10,7 +10,7 @@ export default function setup(): void {
   if (!url) {
     throw new Error(
       "TEST_DATABASE_URL is not set. Point it at a disposable PostgreSQL database, e.g. " +
-        "postgresql://postulo:postulo@localhost:5432/postulo_test",
+        "postgresql://hiretrack:hiretrack@localhost:5432/hiretrack_test",
     );
   }
   const databaseName = new URL(url).pathname.slice(1);

@@ -1,4 +1,4 @@
-# Postulo
+# HireTrack
 
 **An AI-powered job application tracker.** Follow every application on a Kanban board, get a
 match score and a tailored cover letter for each posting, see what is working in your search,
@@ -129,8 +129,8 @@ npm run test:coverage       # both Vitest projects, with a coverage report
 ```
 
 `test:integration` needs `TEST_DATABASE_URL` pointing at a disposable database, e.g.
-`postgresql://postulo:postulo@localhost:5432/postulo_test` (create it once with
-`docker compose exec db createdb -U postulo postulo_test`). The setup applies the migrations,
+`postgresql://hiretrack:hiretrack@localhost:5432/hiretrack_test` (create it once with
+`docker compose exec db createdb -U hiretrack hiretrack_test`). The setup applies the migrations,
 empties every table between tests, and refuses to run on a database whose name does not
 contain `test`.
 

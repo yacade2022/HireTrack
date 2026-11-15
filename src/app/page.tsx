@@ -31,7 +31,7 @@ const FEATURES = [
     icon: BellRing,
     title: "Follow-up reminders",
     description:
-      "No answer after a week? Postulo emails you a reminder to follow up before the lead goes cold.",
+      "No answer after a week? HireTrack emails you a reminder to follow up before the lead goes cold.",
   },
 ] as const;
 
@@ -56,7 +56,7 @@ export default function LandingPage() {
             Every application, every answer, in one place.
           </h1>
           <p className="max-w-xl text-lg text-pretty text-muted-foreground">
-            Postulo organises your job search on a Kanban board, scores each posting against your
+            HireTrack organises your job search on a Kanban board, scores each posting against your
             resume with AI, and reminds you when it is time to follow up.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -96,7 +96,7 @@ export default function LandingPage() {
 
       <footer className="border-t">
         <div className="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
-          © {new Date().getFullYear()} Postulo. A portfolio project built with Next.js.
+          © {new Date().getFullYear()} HireTrack. A portfolio project built with Next.js.
         </div>
       </footer>
     </div>

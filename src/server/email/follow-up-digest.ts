@@ -65,7 +65,7 @@ export function buildFollowUpDigest(digest: FollowUpDigest, now: Date = new Date
     "",
     `Change or turn off these reminders: ${settingsUrl}`,
     "",
-    "Postulo",
+    "HireTrack",
   ].join("\n");
 
   const html = `<!doctype html>
@@ -73,7 +73,7 @@ export function buildFollowUpDigest(digest: FollowUpDigest, now: Date = new Date
 <body style="margin:0;padding:24px;background:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#171717;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;border:1px solid #e5e5e5;">
     <tr><td style="padding:28px 28px 8px;">
-      <p style="margin:0 0 4px;font-size:13px;color:#737373;">Postulo · Follow-up reminder</p>
+      <p style="margin:0 0 4px;font-size:13px;color:#737373;">HireTrack · Follow-up reminder</p>
       <h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;">${escapeHtml(subject)}</h1>
       <p style="margin:0 0 8px;font-size:15px;line-height:1.5;">${escapeHtml(greeting)}</p>
       <p style="margin:0 0 16px;font-size:15px;line-height:1.5;">${escapeHtml(intro)}</p>

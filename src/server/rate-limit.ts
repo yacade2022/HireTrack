@@ -33,7 +33,7 @@ type Policy = {
 
 const POLICIES = {
   ai: {
-    prefix: "postulo:ratelimit:ai",
+    prefix: "hiretrack:ratelimit:ai",
     limit: AI_DAILY_LIMIT,
     window: "1 d",
     windowMs: 24 * 60 * 60 * 1000,
@@ -41,7 +41,7 @@ const POLICIES = {
   },
   /** Per email: a password cannot be guessed faster than 10 tries per 15 minutes. */
   signInEmail: {
-    prefix: "postulo:ratelimit:sign-in:email",
+    prefix: "hiretrack:ratelimit:sign-in:email",
     limit: 10,
     window: "15 m",
     windowMs: 15 * 60 * 1000,
@@ -49,7 +49,7 @@ const POLICIES = {
   },
   /** Per IP: one client spraying many accounts (credential stuffing). */
   signInIp: {
-    prefix: "postulo:ratelimit:sign-in:ip",
+    prefix: "hiretrack:ratelimit:sign-in:ip",
     limit: 100,
     window: "15 m",
     windowMs: 15 * 60 * 1000,
@@ -57,7 +57,7 @@ const POLICIES = {
   },
   /** Per IP: account creation is cheap to abuse (bcrypt CPU, junk rows). */
   signUpIp: {
-    prefix: "postulo:ratelimit:sign-up:ip",
+    prefix: "hiretrack:ratelimit:sign-up:ip",
     limit: 30,
     window: "1 h",
     windowMs: 60 * 60 * 1000,

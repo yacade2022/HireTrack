@@ -27,7 +27,7 @@ export default function GlobalError({
         <main role="alert" className="flex max-w-md flex-col items-center gap-4 text-center">
           <h1 className="text-2xl font-semibold tracking-tight">Something went wrong</h1>
           <p className="text-muted-foreground">
-            Postulo hit an unexpected error. It has been reported; please try again.
+            HireTrack hit an unexpected error. It has been reported; please try again.
           </p>
           {error.digest ? (
             <p className="font-mono text-xs text-muted-foreground">Reference: {error.digest}</p>

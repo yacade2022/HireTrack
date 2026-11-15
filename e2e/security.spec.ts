@@ -247,7 +247,7 @@ test("repeated sign-in attempts are rate limited, with the same answer for any e
 
 test("the Inngest endpoint refuses unsigned or forged calls", async ({ request }) => {
   const call = (signature?: string) =>
-    request.post("/api/inngest?fnId=postulo-send-follow-up-digest&stepId=step", {
+    request.post("/api/inngest?fnId=hiretrack-send-follow-up-digest&stepId=step", {
       headers: { ...JSON_HEADERS, ...(signature ? { "x-inngest-signature": signature } : {}) },
       data: {
         event: { name: "reminders/digest.requested", data: { userId: "cmabc123def456ghi789jkl0" } },

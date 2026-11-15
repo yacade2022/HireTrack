@@ -28,7 +28,7 @@ export function MobileNav() {
         <SheetHeader className="p-0">
           {/* Radix requires a title for screen readers; the logo is visual only here. */}
           <SheetTitle className="sr-only">Navigation</SheetTitle>
-          <SheetDescription className="sr-only">Main sections of Postulo</SheetDescription>
+          <SheetDescription className="sr-only">Main sections of HireTrack</SheetDescription>
           <Logo href="/dashboard" />
         </SheetHeader>
         <SidebarNav onNavigate={() => setOpen(false)} />

@@ -1,4 +1,4 @@
-// Postulo data model.
+// HireTrack data model.
 // Conventions: cuid ids, every user-owned row reachable from User through a cascade,
 // indexes shaped after the queries the app actually runs (see comments per model).
 

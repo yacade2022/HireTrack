@@ -34,7 +34,7 @@ export default async function SettingsPage() {
             <h2>Follow-up reminders</h2>
           </CardTitle>
           <CardDescription>
-            When an application stays in &ldquo;Applied&rdquo; with no answer, Postulo emails{" "}
+            When an application stays in &ldquo;Applied&rdquo; with no answer, HireTrack emails{" "}
             <span className="font-medium text-foreground">{user.email}</span> so you can follow up
             before the lead goes cold. Moving it to any other stage cancels its reminder.
           </CardDescription>

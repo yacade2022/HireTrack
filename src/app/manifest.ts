@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 
-/** Lets users add Postulo to their home screen; opens straight on the board. */
+/** Lets users add HireTrack to their home screen; opens straight on the board. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Postulo, the AI-powered job application tracker",
-    short_name: "Postulo",
+    name: "HireTrack, the AI-powered job application tracker",
+    short_name: "HireTrack",
     start_url: "/dashboard",
     display: "standalone",
     background_color: "#ffffff",

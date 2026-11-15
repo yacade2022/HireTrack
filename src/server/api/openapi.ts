@@ -299,10 +299,10 @@ export function getOpenApiDocument(): OpenApiDocument {
   cached ??= new OpenApiGeneratorV31(buildRegistry().definitions).generateDocument({
     openapi: "3.1.0",
     info: {
-      title: "Postulo API",
+      title: "HireTrack API",
       version: "1.0.0",
       description:
-        "REST API of Postulo, the job application tracker. Every endpoint requires an " +
+        "REST API of HireTrack, the job application tracker. Every endpoint requires an " +
         "authenticated session and only ever exposes the current user's own data. " +
         "Errors always have the shape `{ error: { code, message, details? } }`.",
     },

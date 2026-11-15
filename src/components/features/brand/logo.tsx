@@ -16,7 +16,7 @@ export function Logo({ href = "/", className }: LogoProps) {
       <span className="grid size-7 place-items-center rounded-md bg-primary text-primary-foreground">
         <BriefcaseBusiness className="size-4" aria-hidden />
       </span>
-      <span>Postulo</span>
+      <span>HireTrack</span>
     </Link>
   );
 }

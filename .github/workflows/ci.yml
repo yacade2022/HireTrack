@@ -55,18 +55,18 @@ jobs:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_USER: postulo
-          POSTGRES_PASSWORD: postulo
-          POSTGRES_DB: postulo_test
+          POSTGRES_USER: hiretrack
+          POSTGRES_PASSWORD: hiretrack
+          POSTGRES_DB: hiretrack_test
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U postulo"
+          --health-cmd "pg_isready -U hiretrack"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env:
       # The global setup applies the migrations and refuses any database without "test" in its name.
-      TEST_DATABASE_URL: postgresql://postulo:postulo@localhost:5432/postulo_test
+      TEST_DATABASE_URL: postgresql://hiretrack:hiretrack@localhost:5432/hiretrack_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -87,17 +87,17 @@ jobs:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_USER: postulo
-          POSTGRES_PASSWORD: postulo
-          POSTGRES_DB: postulo_e2e
+          POSTGRES_USER: hiretrack
+          POSTGRES_PASSWORD: hiretrack
+          POSTGRES_DB: hiretrack_e2e
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U postulo"
+          --health-cmd "pg_isready -U hiretrack"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgresql://postulo:postulo@localhost:5432/postulo_e2e
+      DATABASE_URL: postgresql://hiretrack:hiretrack@localhost:5432/hiretrack_e2e
       # Throwaway secret for this run only; never a real one.
       AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0000
       AUTH_URL: http://localhost:3000

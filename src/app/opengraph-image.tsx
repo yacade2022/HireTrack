@@ -4,7 +4,7 @@ import { ImageResponse } from "next/og";
  * Social preview (LinkedIn, Slack, X…), generated at build time from JSX: no design file to
  * keep in sync, and the copy matches the landing page. Static, so it costs nothing at runtime.
  */
-export const alt = "Postulo: every application, every answer, in one place.";
+export const alt = "HireTrack: every application, every answer, in one place.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -57,7 +57,7 @@ export default function OpenGraphImage() {
             <rect width="20" height="14" x="2" y="6" rx="2" />
           </svg>
         </div>
-        <div style={{ fontSize: 44, fontWeight: 700 }}>Postulo</div>
+        <div style={{ fontSize: 44, fontWeight: 700 }}>HireTrack</div>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
