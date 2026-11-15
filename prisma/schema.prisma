@@ -1,0 +1,217 @@
+// Postulo data model.
+// Conventions: cuid ids, every user-owned row reachable from User through a cascade,
+// indexes shaped after the queries the app actually runs (see comments per model).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum ApplicationStatus {
+  WISHLIST
+  APPLIED
+  INTERVIEW
+  OFFER
+  REJECTED
+  GHOSTED
+}
+
+enum RemoteType {
+  ONSITE
+  HYBRID
+  REMOTE
+}
+
+enum AnalysisStatus {
+  PENDING
+  DONE
+  FAILED
+}
+
+// ─── Users & Auth.js ──────────────────────────────────────────────────────────
+
+model User {
+  id               String    @id @default(cuid())
+  // Nullable: GitHub accounts can have no public display name.
+  name             String?
+  email            String    @unique
+  // Required by the Auth.js adapter; set when an OAuth provider vouches for the email.
+  emailVerified    DateTime?
+  // Null for OAuth-only users.
+  passwordHash     String?
+  image            String?
+  resumeText       String?
+  // Follow-up reminders: one email digest when applications sit in APPLIED for N days.
+  remindersEnabled Boolean   @default(true)
+  followUpDays     Int       @default(7)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  accounts     Account[]
+  sessions     Session[]
+  companies    Company[]
+  applications Application[]
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+// ─── Domain ───────────────────────────────────────────────────────────────────
+
+model Company {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  website   String?
+  location  String?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications Application[]
+
+  // One company per name per user: inline "create company" can safely upsert,
+  // and the unique index doubles as the userId lookup index.
+  @@unique([userId, name])
+}
+
+model Application {
+  id             String            @id @default(cuid())
+  userId         String
+  companyId      String
+  jobTitle       String
+  jobUrl         String?
+  jobDescription String?
+  status         ApplicationStatus @default(WISHLIST)
+  // Annual gross salary in whole currency units.
+  salaryMin      Int?
+  salaryMax      Int?
+  currency       String            @default("EUR") @db.Char(3)
+  location       String?
+  remote         RemoteType        @default(ONSITE)
+  appliedAt      DateTime?
+  // Order inside a Kanban column. A float lets a card be dropped between two others by
+  // writing a single row (midpoint of its neighbours) instead of renumbering the column.
+  position       Float             @default(0)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // NoAction (checked at end of statement) rather than Cascade: deleting a company must not
+  // silently wipe its applications, yet deleting the user still cascades through both tables.
+  company       Company         @relation(fields: [companyId], references: [id], onDelete: NoAction)
+  statusHistory StatusHistory[]
+  notes         Note[]
+  analyses      AiAnalysis[]
+  reminders     Reminder[]
+
+  // Kanban board: all cards of a user, grouped by column, already ordered.
+  @@index([userId, status, position])
+  // List view default sort and "applications per week" stats.
+  @@index([userId, createdAt])
+  @@index([companyId])
+}
+
+model StatusHistory {
+  id            String             @id @default(cuid())
+  applicationId String
+  fromStatus    ApplicationStatus?
+  toStatus      ApplicationStatus
+  changedAt     DateTime           @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  // Timeline on the detail page and "time to first response" stats.
+  @@index([applicationId, changedAt])
+}
+
+model Note {
+  id            String   @id @default(cuid())
+  applicationId String
+  content       String
+  createdAt     DateTime @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, createdAt])
+}
+
+model AiAnalysis {
+  id            String         @id @default(cuid())
+  applicationId String
+  status        AnalysisStatus @default(PENDING)
+  // Result fields stay null while PENDING or when FAILED; shapes are enforced by Zod on write.
+  skills        Json?
+  matchScore    Int?
+  strengths     Json?
+  gaps          Json?
+  coverLetter   String?
+  errorMessage  String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  // "Latest analysis for this application".
+  @@index([applicationId, createdAt])
+}
+
+model Reminder {
+  id            String    @id @default(cuid())
+  applicationId String
+  dueAt         DateTime
+  sentAt        DateTime?
+  createdAt     DateTime  @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  // Daily cron: WHERE sentAt IS NULL AND dueAt <= now().
+  // At most one unsent reminder per application is kept (enforced by reminder-service).
+  @@index([sentAt, dueAt])
+  @@index([applicationId])
+}

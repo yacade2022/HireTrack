@@ -1,0 +1,97 @@
+# Local infrastructure.
+#   Dev (app runs on the host with `npm run dev`):   docker compose up -d
+#   Full stack in containers (production build):      docker compose --profile app up --build
+name: postulo
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postulo
+      POSTGRES_PASSWORD: postulo
+      POSTGRES_DB: postulo
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postulo -d postulo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # @upstash/redis speaks HTTP, not the Redis protocol. This proxy exposes the
+  # Upstash REST API on top of the local Redis, so the same client code runs locally and in prod.
+  redis-http:
+    image: hiett/serverless-redis-http:latest
+    restart: unless-stopped
+    environment:
+      SRH_MODE: env
+      SRH_TOKEN: postulo-local-token
+      SRH_CONNECTION_STRING: redis://redis:6379
+    ports:
+      - "8079:80"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  # Inngest Dev Server: receives events and calls the app's /api/inngest endpoint to run the
+  # background jobs (AI analysis, reminders). Dashboard with every run: http://localhost:8288
+  # host.docker.internal:3000 reaches the app both when it runs on the host (npm run dev)
+  # and when it runs in the "app" profile below (it publishes port 3000).
+  inngest:
+    image: inngest/inngest:latest
+    restart: unless-stopped
+    command: inngest dev -u http://host.docker.internal:3000/api/inngest --no-discovery
+    ports:
+      - "8288:8288"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Applies pending migrations, then exits. The app waits for it to complete.
+  migrate:
+    profiles: ["app"]
+    build:
+      context: .
+      target: migrator
+    environment:
+      DATABASE_URL: postgresql://postulo:postulo@db:5432/postulo?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    profiles: ["app"]
+    build:
+      context: .
+      target: runner
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://postulo:postulo@db:5432/postulo?schema=public
+      UPSTASH_REDIS_REST_URL: http://redis-http:80
+      # A URL in INNGEST_DEV puts the SDK in dev mode and points it at the Dev Server.
+      INNGEST_DEV: http://inngest:8288
+    ports:
+      - "3000:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis-http:
+        condition: service_started
+      inngest:
+        condition: service_started
+
+volumes:
+  postgres-data:
