@@ -13,6 +13,7 @@ export default defineConfig({
     // Migrations need a direct connection: they take advisory locks, which a transaction-mode
     // pooler (Neon's pooled URL, PgBouncer) does not support. The app itself keeps using the
     // pooled DATABASE_URL. Locally both are the same, so DIRECT_URL is optional.
-    url: process.env.DIRECT_URL || process.env.DATABASE_URL,
+    // DATABASE_URL_UNPOOLED is the name set by the Neon integration on Vercel.
+    url: process.env.DIRECT_URL || process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL,
   },
 });

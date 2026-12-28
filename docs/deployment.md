@@ -27,7 +27,7 @@ Vercel project, then plug in the other services and redeploy.
 
 1. Import the GitHub repository at [vercel.com/new](https://vercel.com/new). Framework preset:
    Next.js (detected).
-2. **Build command**: `npm run db:deploy && npm run build`
+2. **Build command**: set by `vercel.json` (migrations, demo account seed, then the build).
    Migrations run before each production build. If a migration fails, the deploy fails and
    the previous version stays live: the schema and the code never get out of sync.
 3. **Environment variables** (Production and Preview):

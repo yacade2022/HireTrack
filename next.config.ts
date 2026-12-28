@@ -2,7 +2,13 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
+// Public URL of the app. On Vercel, defaults to the project's production domain.
+const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const appUrl =
+  process.env.NEXT_PUBLIC_APP_URL || (vercelDomain ? `https://${vercelDomain}` : undefined);
+
 const nextConfig: NextConfig = {
+  ...(appUrl ? { env: { NEXT_PUBLIC_APP_URL: appUrl } } : {}),
   // Self-contained server bundle for the Docker image (copies only the files actually needed).
   output: "standalone",
   // Pin the project root so file tracing never picks up a lockfile from a parent directory.
