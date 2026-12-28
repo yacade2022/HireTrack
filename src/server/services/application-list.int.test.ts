@@ -113,6 +113,13 @@ describe("listApplications", () => {
     expect(titles(await list(user.id, { sort: "salary-desc" }))).toEqual(["C", "B", "A"]);
   });
 
+  it("sorts titles alphabetically whatever their case", async () => {
+    const user = await createTestUser();
+    await seed(user.id, [{ jobTitle: "Zoo" }, { jobTitle: "banana" }, { jobTitle: "Apple" }]);
+
+    expect(titles(await list(user.id, { sort: "title-asc" }))).toEqual(["Apple", "banana", "Zoo"]);
+  });
+
   it("never lists another user's applications", async () => {
     const owner = await createTestUser();
     const other = await createTestUser();
